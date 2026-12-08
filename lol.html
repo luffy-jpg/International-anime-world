@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime World Christmas Tree</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top, #132232 0%, #09111a 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 35px 25px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .group-image {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .welcome-card h1 {
+            font-size: 1.7rem;
+            margin-bottom: 12px;
+            color: #ffd700;
+        }
+
+        .welcome-card p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+
+        .rule {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ffcccb;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: 15px;
+            margin-bottom: 25px;
+        }
+
+        .enter-btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 12px 45px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 75, 43, 0.5);
+        }
+
+        /* Main Tree Hub */
+        #tree-hub {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            padding: 15px;
+            position: relative;
+        }
+
+        /* Snowfall Effect */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .snowflake {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            opacity: 0.85;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); }
+            100% { transform: translateY(110vh) translateX(15px); }
+        }
+
+        /* Top Control Card */
+        .control-card {
+            background: rgba(15, 28, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+            max-width: 480px;
+            margin: 0 auto 18px auto;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            position: relative;
+            z-index: 20;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(9, 17, 26, 0.7);
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-group input::placeholder {
+            color: #64748b;
+        }
+
+        .input-group input:focus {
+            border-color: #38ef7d;
+        }
+
+        .bottom-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .add-btn, .list-btn {
+            border: none;
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .add-btn {
+            background: #10b981;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .list-btn {
+            background: #f59e0b;
+            color: #1e1b18;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .add-btn:hover, .list-btn:hover { transform: scale(1.04); }
+
+        /* Tree Display Card */
+        .tree-card {
+            background: radial-gradient(circle at center, #162b3d 0%, #0b1622 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            max-width: 480px;
+            min-height: 560px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            transition: min-height 0.4s ease;
+        }
+
+        /* Flying Santa Animation */
+        .santa-container {
+            position: absolute;
+            top: 25px;
+            left: -200px;
+            width: 180px;
+            z-index: 30;
+            pointer-events: none;
+            animation: flyAcross 14s linear infinite;
+        }
+
+        .santa-container img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+        }
+
+        @keyframes flyAcross {
+            0% {
+                left: -200px;
+                transform: translateY(0px) rotate(-3deg);
+            }
+            50% {
+                transform: translateY(-12px) rotate(2deg);
+            }
+            100% {
+                left: 110%;
+                transform: translateY(0px) rotate(-3deg);
+            }
+        }
+
+        /* Detailed Checkered Tree Wrapper */
+        .tree-wrapper {
+            position: relative;
+            width: 360px;
+            height: 490px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            transition: height 0.4s ease, width 0.4s ease;
+        }
+
+        .detailed-tree-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.85));
+        }
+
+        /* Glowing Lights on Tree */
+        .tree-light {
+            animation: twinkle 1.8s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Capsule Name Ornaments */
+        .ornament-tag {
+            position: absolute;
+            padding: 4px 11px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            white-space: nowrap;
+            max-width: 92px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transform: translate(-50%, 50%);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.7);
+            transition: transform 0.2s, opacity 0.3s, top 0.4s ease, left 0.4s ease;
+            z-index: 25;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        }
+
+        .ornament-tag:hover {
+            transform: translate(-50%, 50%) scale(1.12);
+        }
+
+        .ornament-tag::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 5px;
+            background: #d97706;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .ornament-red { background: linear-gradient(180deg, #ef4444, #991b1b); border: 1px solid #fca5a5; }
+        .ornament-gold { background: linear-gradient(180deg, #f59e0b, #b45309); border: 1px solid #fde68a; }
+        .ornament-blue { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border: 1px solid #93c5fd; }
+        .ornament-purple { background: linear-gradient(180deg, #a855f7, #6b21a8); border: 1px solid #d8b4fe; }
+        .ornament-teal { background: linear-gradient(180deg, #14b8a6, #0f766e); border: 1px solid #5eead4; }
+
+        /* Popups & Modals */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            padding: 24px;
+            border-radius: 16px;
+            width: 85%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.95);
+            z-index: 200;
+            backdrop-filter: blur(12px);
+        }
+
+        .popup h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .popup p {
+            color: #e2e8f0;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        #wish-list-modal {
+            max-height: 70vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .wish-list-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border-left: 4px solid #ffd700;
+            transition: background 0.2s;
+        }
+
+        .wish-list-item:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .wish-list-item h4 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .close-btn {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 9px 22px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 18px;
+            font-weight: bold;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Welcome Screen -->
+    <div id="welcome-screen">
+        <div class="welcome-card">
+             <img src="https://i.ibb.co/mFRSNj4m/file-0000000062008208ab5a024e4e26f21e.png" alt="Group Logo" class="group-image">
+            <p>This platform is dedicated to sharing Christmas wishes and celebrating our friendship during this festive season.</p>
+            <p class="rule">Please note that this site is exclusively for our international group members; kindly keep it private and do not share it with anyone outside our circle.</p>
+            <button class="enter-btn" onclick="enterSite()">Enter</button>
+        </div>
+    </div>
+
+    <!-- Main Tree Hub -->
+    <div id="tree-hub">
+        <div class="snow-container" id="snow-container"></div>
+
+        <!-- Top Controls Section -->
+        <div class="control-card">
+            <div class="header-title">🎄 Anime World Christmas Tree</div>
+            
+            <div class="top-actions">
+                <button class="toggle-btn" onclick="toggleWishes()">Show / Hide All Wishes</button>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="friend-name" placeholder="Member Name...">
+                <input type="text" id="friend-wish" placeholder="Write your Christmas wish...">
+            </div>
+
+            <div class="bottom-actions">
+                <button class="add-btn" onclick="addWish()">Add to Tree</button>
+                <button class="list-btn" onclick="openWishList()">Wish List</button>
+            </div>
+        </div>
+
+        <!-- Tree Display Card -->
+        <div class="tree-card" id="tree-card">
+            <!-- Animated Santa Image -->
+            <div class="santa-container">
+                <img src="https://i.ibb.co/CpDqqVLJ/santa.png" alt="santa">
+            </div>
+
+            <div class="tree-wrapper" id="tree-wrapper">
+                <!-- Dynamic Scalloped Checkered Christmas Tree SVG -->
+                <svg class="detailed-tree-svg" id="tree-svg" viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Checkered Plaid Pattern -->
+                        <pattern id="treePlaid" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <rect width="12" height="12" fill="#184e32"/>
+                            <rect width="6" height="12" fill="#216843" fill-opacity="0.65"/>
+                            <rect width="12" height="6" fill="#0d301e" fill-opacity="0.55"/>
+                            <line x1="0" y1="0" x2="12" y2="0" stroke="#4ade80" stroke-width="0.6" stroke-opacity="0.35"/>
+                            <line x1="0" y1="0" x2="0" y2="12" stroke="#4ade80" stroke-width="0.6" stroke-opacity="0.35"/>
+                        </pattern>
+
+                        <!-- Star Glow -->
+                        <filter id="starGlow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+
+                        <!-- Light Bulb Glow -->
+                        <filter id="bulbGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="3.5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+                    <!-- Dynamic Tree Parts Container -->
+                    <g id="tree-dynamic-layers"></g>
+
+                    <!-- Top Golden Star -->
+                    <polygon points="180,15 190,42 218,42 195,58 204,85 180,68 156,85 165,58 142,42 170,42" 
+                             fill="#fbbf24" stroke="#fef08a" stroke-width="1.5" filter="url(#starGlow)"/>
+
+                    <!-- Decorative Glowing Fairy Lights -->
+                    <g id="tree-lights-layer" filter="url(#bulbGlow)"></g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Wish Popup -->
+    <div id="wish-popup" class="popup">
+        <h3 id="popup-name"></h3>
+        <p id="popup-wish"></p>
+        <button class="close-btn" onclick="closePopup()">Close</button>
+    </div>
+
+    <!-- Member Wish List Modal -->
+    <div id="wish-list-modal" class="popup">
+        <h3>Member Wish List</h3>
+        <p style="font-size: 0.85rem; color: #94a3b8; text-align: center; margin-bottom: 15px;">Tap a member's name to read their wish</p>
+        <div id="wish-list-container"></div>
+        <button class="close-btn" onclick="closeWishList()">Close</button>
+    </div>
+
+    <script>
+        let wishesData = [];
+        let wishesVisible = true;
+        const ornamentColors = ['ornament-red', 'ornament-gold', 'ornament-blue', 'ornament-purple', 'ornament-teal'];
+        const lightColors = ['#38bdf8', '#f87171', '#fbbf24', '#4ade80', '#c084fc', '#f472b6'];
+
+        // Max wishes that fit inside each leaf tier from top (0) downward
+        function getLeafCapacity(tierIndex) {
+            if (tierIndex === 0) return 1; // Top narrow leaf holds 1 name
+            if (tierIndex === 1) return 2; // Second leaf holds up to 2 names
+            if (tierIndex === 2) return 3; // Third leaf holds up to 3 names
+            return Math.min(5, 3 + Math.floor(tierIndex / 2)); // Lower wider leaves hold more
+        }
+
+        // Assign each wish to a leaf tier only when earlier leaves are full
+        function computeLeafAssignments(wishes) {
+            const placements = [];
+            let currentTier = 0;
+            let slotInTier = 0;
+
+            wishes.forEach((item, index) => {
+                const cap = getLeafCapacity(currentTier);
+                placements.push({
+                    item,
+                    index,
+                    tier: currentTier,
+                    slot: slotInTier,
+                    capacity: cap
+                });
+
+                slotInTier++;
+                if (slotInTier >= cap) {
+                    currentTier++;
+                    slotInTier = 0;
+                }
+            });
+
+            const requiredTiers = Math.max(2, currentTier + (slotInTier > 0 ? 1 : 0));
+            return { placements, requiredTiers };
+        }
+
+        function enterSite() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('tree-hub').style.display = 'block';
+            createSnowflakes();
+            updateTreeByLeafCapacity();
+        }
+
+        function createSnowflakes() {
+            const snowContainer = document.getElementById('snow-container');
+            snowContainer.innerHTML = '';
+            for (let i = 0; i < 45; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                const size = Math.random() * 5 + 2 + 'px';
+                snowflake.style.width = size;
+                snowflake.style.height = size;
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = Math.random() * 5 + 5 + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.opacity = Math.random() * 0.8 + 0.2;
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        function createScallopedTierPath(topY, botY, halfSpread) {
+            const cx = 180;
+            const leftX = cx - halfSpread;
+            const rightX = cx + halfSpread;
+            const midLeftX = cx - halfSpread * 0.45;
+            const midRightX = cx + halfSpread * 0.45;
+            const dip = 16;
+
+            return `M${cx} ${topY}
+                    C${cx - halfSpread * 0.35} ${topY + (botY - topY) * 0.45}, ${leftX + halfSpread * 0.2} ${botY - 25}, ${leftX} ${botY - 10}
+                    Q${(leftX + midLeftX) / 2} ${botY + dip}, ${midLeftX} ${botY - 6}
+                    Q${(midLeftX + cx) / 2} ${botY + dip + 4}, ${cx} ${botY - 4}
+                    Q${(cx + midRightX) / 2} ${botY + dip + 4}, ${midRightX} ${botY - 6}
+                    Q${(midRightX + rightX) / 2} ${botY + dip}, ${rightX} ${botY - 10}
+                    C${rightX - halfSpread * 0.2} ${botY - 25}, ${cx + halfSpread * 0.35} ${topY + (botY - topY) * 0.45}, ${cx} ${topY} Z`;
+        }
+
+        function updateTreeByLeafCapacity() {
+            const { placements, requiredTiers } = computeLeafAssignments(wishesData);
+
+            const startTopY = 72;
+            const tierHeight = 68;
+            const overlap = 16;
+
+            const tierMetrics = [];
+            for (let t = 0; t < requiredTiers; t++) {
+                const topY = startTopY + t * (tierHeight - overlap);
+                const botY = topY + tierHeight + 26;
+                const halfSpread = Math.min(165, 86 + t * 22);
+                tierMetrics.push({ topY, botY, halfSpread });
+            }
+
+            const lastTier = tierMetrics[tierMetrics.length - 1];
+            const trunkTopY = lastTier.botY - 6;
+            const trunkHeight = 42;
+            const totalSvgHeight = trunkTopY + trunkHeight + 18;
+
+            const svg = document.getElementById('tree-svg');
+            const layersGroup = document.getElementById('tree-dynamic-layers');
+            const lightsGroup = document.getElementById('tree-lights-layer');
+            const wrapper = document.getElementById('tree-wrapper');
+            const card = document.getElementById('tree-card');
+
+            svg.setAttribute('viewBox', `0 0 360 ${totalSvgHeight}`);
+
+            const wrapperHeight = Math.max(360, Math.round(totalSvgHeight * 1.02));
+            wrapper.style.height = `${wrapperHeight}px`;
+            card.style.minHeight = `${wrapperHeight + 70}px`;
+
+            let layersHtml = `<rect x="162" y="${trunkTopY}" width="36" height="${trunkHeight}" rx="3" fill="#3e2215"/>`;
+            let lightsHtml = '';
+
+            for (let t = requiredTiers - 1; t >= 0; t--) {
+                const { topY, botY, halfSpread } = tierMetrics[t];
+                const pathD = createScallopedTierPath(topY, botY, halfSpread);
+                layersHtml += `<path d="${pathD}" fill="url(#treePlaid)" stroke="#0a2416" stroke-width="2"/>`;
+
+                const lightY = botY - 16;
+                const leftLightX = 180 - halfSpread * 0.62;
+                const rightLightX = 180 + halfSpread * 0.62;
+                const c1 = lightColors[(t * 2) % lightColors.length];
+                const c2 = lightColors[(t * 2 + 1) % lightColors.length];
+
+                lightsHtml += `<circle class="tree-light" cx="${leftLightX.toFixed(1)}" cy="${lightY.toFixed(1)}" r="4.5" fill="${c1}" style="animation-delay: ${(t * 0.25).toFixed(2)}s;"/>`;
+                lightsHtml += `<circle class="tree-light" cx="${rightLightX.toFixed(1)}" cy="${lightY.toFixed(1)}" r="4.5" fill="${c2}" style="animation-delay: ${(t * 0.25 + 0.4).toFixed(2)}s;"/>`;
+            }
+
+            layersGroup.innerHTML = layersHtml;
+            lightsGroup.innerHTML = lightsHtml;
+
+            renderOrnaments(placements, tierMetrics, totalSvgHeight, wrapperHeight);
+        }
+
+        function addWish() {
+            const nameInput = document.getElementById('friend-name');
+            const wishInput = document.getElementById('friend-wish');
+            const name = nameInput.value.trim();
+            const wish = wishInput.value.trim();
+
+            if (!name || !wish) {
+                alert("Please enter both Member Name and Christmas Wish!");
+                return;
+            }
+
+            const colorClass = ornamentColors[wishesData.length % ornamentColors.length];
+            wishesData.push({ name, wish, colorClass });
+
+            updateTreeByLeafCapacity();
+
+            nameInput.value = '';
+            wishInput.value = '';
+        }
+
+        function renderOrnaments(placements, tierMetrics, totalSvgHeight, wrapperHeight) {
+            const wrapper = document.getElementById('tree-wrapper');
+            document.querySelectorAll('.ornament-tag').forEach(el => el.remove());
+
+            placements.forEach(({ item, tier, slot, capacity }) => {
+                const tag = document.createElement('div');
+                tag.className = `ornament-tag ${item.colorClass}`;
+                tag.innerText = item.name;
+                tag.title = item.name;
+                tag.style.display = wishesVisible ? 'block' : 'none';
+
+                const m = tierMetrics[tier];
+                // Position vertically inside the assigned leaf's lower-middle area
+                const svgY = m.topY + (m.botY - m.topY) * 0.62;
+                const topPercent = (svgY / totalSvgHeight) * 100;
+
+                // Spread horizontally within the safe width of that specific leaf
+                const safeHalfWidthPercent = Math.min(34, (m.halfSpread / 360) * 100 * 0.55);
+                let leftPercent = 50;
+                if (capacity > 1) {
+                    const ratio = capacity === 1 ? 0 : (slot / (capacity - 1)) * 2 - 1;
+                    leftPercent = 50 + ratio * safeHalfWidthPercent;
+                }
+
+                tag.style.top = `${topPercent}%`;
+                tag.style.left = `${leftPercent}%`;
+
+                tag.onclick = () => showWishPopup(item.name, item.wish);
+                wrapper.appendChild(tag);
+            });
+        }
+
+        function toggleWishes() {
+            wishesVisible = !wishesVisible;
+            document.querySelectorAll('.ornament-tag').forEach(tag => {
+                tag.style.display = wishesVisible ? 'block' : 'none';
+            });
+        }
+
+        function showWishPopup(name, wish) {
+            document.getElementById('popup-name').innerText = name;
+            document.getElementById('popup-wish').innerText = wish;
+            document.getElementById('wish-popup').style.display = 'block';
+        }
+
+        function closePopup() {
+            document.getElementById('wish-popup').style.display = 'none';
+        }
+
+        function openWishList() {
+            const container = document.getElementById('wish-list-container');
+            container.innerHTML = wishesData.length === 0 
+                ? '<p style="text-align:center; color:#94a3b8;">No wishes added yet.</p>' 
+                : '';
+            
+            wishesData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'wish-list-item';
+                div.innerHTML = `<h4>${item.name}</h4>`;
+                div.onclick = () => {
+                    closeWishList();
+                    showWishPopup(item.name, item.wish);
+                };
+                container.appendChild(div);
+            });
+            document.getElementById('wish-list-modal').style.display = 'block';
+        }
+
+        function closeWishList() {
+            document.getElementById('wish-list-modal').style.display = 'none';
+        }
+    </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA0sBLpg2ScQHHCrf79vdM9me96fZvrqeU",
+    authDomain: "dluffy-5d61b.firebaseapp.com",
+    projectId: "dluffy-5d61b",
+    storageBucket: "dluffy-5d61b.firebasestorage.app",
+    messagingSenderId: "258389200353",
+    appId: "1:258389200353:web:2830efc38521efec9b56a0",
+    measurementId: "G-0T35HYFPNS"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
+</body>
+</html>
